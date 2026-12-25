@@ -1,34 +1,37 @@
-# CSIT Vault single-file frontend
+# The CSIT Vault study assistant
 
-All frontend HTML, CSS, and JavaScript lives in `index.html`. No build step, external JavaScript, or separate frontend host is required. The reference font (Plus Jakarta Sans) loads from Google Fonts, with a system-font fallback. All widget CSS and JavaScript remains inline.
+The Blogger widget lives in `index.html`. It needs no build step, external script, font request or separate frontend service.
 
-## Local use
+## Install on Blogger
 
-Keep your backend running on port **5500**, then open **http://localhost:5500/** and click the black chat button in the bottom-right corner. The backend already serves this directory.
+Back up the current theme first. Install **one copy** of the widget.
 
-You can also open `index.html` directly or serve it with a local preview server on another port. Local previews always send API requests to `http://localhost:5500`.
+- If your production XML includes the updated chatbot, restore that XML in Blogger's Theme menu. Skip the gadget.
+- To update the widget alone, replace the existing block from `<!-- BLOGGER WIDGET START` through `<!-- BLOGGER WIDGET END -->` with the matching block from `index.html`. Include the style, template and script. For a new installation, paste the same block into an HTML/JavaScript gadget.
 
-## Blogger
+The published widget calls [the blog's Render service](https://the-csit-vault-chatbot-iale.onrender.com/health) at `POST /api/chatbot/ask`. Change `apiBase` in the widget if the service moves. Deploy the [server](https://github.com/nishan023/CSIT-VAULT-Chatbot-Server/tree/v1.1.0) with its Gemini API key in the hosting environment. Never paste a key into Blogger or client code.
 
-1. Open `index.html` in your editor.
-2. Copy everything between `<!-- BLOGGER WIDGET START ... -->` and `<!-- BLOGGER WIDGET END -->` (the template and script).
-3. Paste into a Blogger **HTML/JavaScript gadget** and save.
-4. Open your blog and click the black chat button.
+## Using the widget
 
-On a public site, the widget defaults to `https://the-csit-vault-chatbot.onrender.com`. To change it, edit the template near the top:
+- The panel follows Plus UI's typography, icons, active palette, dark mode and mobile navigation. The widget uses the theme's existing CSS variables with standalone fallbacks.
+- Opening and resetting the chat leave the software keyboard closed. Tap the input to write or select a suggested question to send it immediately.
+- Enter sends a question. Shift+Enter adds a line. Escape or the close button collapses the panel and preserves your draft.
+- Opening the chat makes no API request. Real question failures offer editing or a manual retry when appropriate.
+- Answers appear as text. Code blocks preserve literal code. The copy button copies the answer.
+- The page keeps the conversation in memory and sends at most five completed exchanges with each new question. New conversation cancels a pending browser request and clears the chat. Reloading also clears the history.
 
-```html
-<template id="csit-vault-template" data-api-base="https://YOUR-BACKEND.onrender.com">
+## Local development
+
+Place the frontend folder named `ChatBot-Frontend` next to the server folder. Start the backend and open [the local widget](http://localhost:5500/?api=local). The local API override works only on loopback hosts. Opening `index.html` directly uses the public API.
+
+## Browser tests
+
+Run with Node.js 20 or newer and Playwright installed. These checks use simulated network responses and no Gemini quota.
+
+```sh
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+node --test test/widget.test.cjs
 ```
 
-Use a publicly accessible HTTPS backend for Blogger visitors. Your laptop's localhost address only works locally. The URL is public configuration; keep the Gemini API key on the backend. The backend must allow requests from your blog's origin (the existing backend enables CORS).
-
-## Behavior
-
-- Shadow DOM isolates the widget's styles and controls from the Blogger theme.
-- Enter sends; Shift+Enter adds a line break.
-- Collapse or Escape closes the panel without losing the conversation or draft.
-- New conversation clears chat history and cancels any pending browser request.
-- Connection failures show a connection-check button. Failed answers can be retried or edited.
-- Replies display as safe, clean text with common Markdown markers removed, without CDN dependencies. Code contents stay literal. Copy answer copies the displayed text and shows confirmation centered below that response.
-- Only the most recent five completed exchanges are sent with each question. Conversations stay in page memory and disappear on reload.
+Set `CHROME_CHANNEL=chrome` to use installed Chrome instead of Playwright's Chromium. The suite checks touch and desktop layouts, focus, theme inheritance, follow-ups, draft retention, error handling, safe rendering and cancellation.
