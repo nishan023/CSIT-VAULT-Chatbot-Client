@@ -8,159 +8,180 @@
 </head>
 <body>
 <!-- BLOGGER WIDGET START: copy from here through BLOGGER WIDGET END into an HTML/JavaScript gadget. -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" />
+<style>
+/* Inherit the active Plus UI palette through the widget's shadow boundary. */
+#csit-vault-widget {
+  --cv-bg:var(--contentB,#fffdfc); --cv-ink:var(--bodyC,#24292f);
+  --cv-heading:var(--headC,#111827); --cv-muted:var(--bodyCa,#4b5563);
+  --cv-line:var(--contentL,#eceff1); --cv-soft:var(--transB,rgba(0,0,0,.05));
+  --cv-accent:var(--linkB,#0f9d58); --cv-icon:var(--iconC,#0f9d58);
+}
+.drK #csit-vault-widget {
+  --cv-bg:var(--darkB,#1e1e1e); --cv-ink:var(--darkT,#fffdfc);
+  --cv-heading:var(--darkT,#fffdfc); --cv-muted:var(--darkTa,#989b9f);
+  --cv-line:rgba(255,255,255,.14); --cv-soft:var(--darkBa,#2d2d30);
+  --cv-accent:var(--darkU,#005af0); --cv-icon:var(--darkT,#fffdfc); --cv-scheme:dark;
+}
+</style>
 <template id="csit-vault-template">
 <style>
-
 :host {
-  all: initial; color-scheme: light; font-family: "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;
-  font-size: 14px; line-height: 1.5; color: #18181b; text-align: left;
-  /* Leave room below the launcher for the site scroll-to-top control. */
-  --widget-bottom: max(88px, calc(env(safe-area-inset-bottom) + 76px));
-  position: fixed; right: max(20px, env(safe-area-inset-right)); bottom: var(--widget-bottom); z-index: 2147483000;
-  -webkit-font-smoothing: antialiased;
+  all:initial; position:fixed; bottom:var(--widget-bottom); right:max(20px,env(safe-area-inset-right));
+  z-index:19; --widget-bottom:max(80px,calc(68px + env(safe-area-inset-bottom)));
+  --cv-gap:12px; --cv-size:46px; --cv-tint:color-mix(in srgb,var(--cv-accent) 9%,var(--cv-bg));
+  font:400 14px/1.6 var(--fontB,"Google Sans Text",Arial,Helvetica,sans-serif);
+  color:var(--cv-ink); color-scheme:var(--cv-scheme,light); text-align:start; -webkit-font-smoothing:antialiased;
 }
-*, *::before, *::after { box-sizing: border-box; }
-::selection { background: #18181b; color: white; }
-button, textarea { font: inherit; }
-button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-button:disabled { cursor: default; }
-button:focus-visible { outline: 2px solid #18181b; outline-offset: 3px; }
-[hidden] { display: none !important; }
-svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-.icon-definitions { position: absolute; width: 0; height: 0; overflow: hidden; }
-.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
-.chat-panel { position: absolute; right: 0; bottom: 64px; width: min(420px, calc(100vw - 40px)); height: min(796px, calc(100vh - var(--widget-bottom) - 80px)); height: min(796px, calc(100dvh - var(--widget-bottom) - 80px)); display: flex; flex-direction: column; overflow: hidden; background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; box-shadow: 0 20px 25px -5px #0000001a, 0 8px 10px -6px #0000001a; }
-.chat-header { flex-shrink: 0; padding: 16px 24px; border-bottom: 1px solid #e4e4e7; background: #fff; }
-.header-main { display: flex; align-items: center; gap: 12px; }
-.brand-mark { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 8px; background: #f4f4f5; border: 1px solid #e4e4e7; color: #3f3f46; }
-.brand-mark svg { width: 16px; height: 16px; stroke-width: 2; }
-.header-title { flex: 1; min-width: 0; }
-.header-title h1 { margin: 0; font-size: 14px; line-height: 1; font-weight: 600; letter-spacing: -.35px; }
-.header-title p { margin: 4px 0 0; font-size: 12px; line-height: 1.25; color: #71717a; }
-.header-actions { display: flex; gap: 4px; }
-.header-actions button { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 6px; color: #71717a; background: transparent; padding: 0; transition: background .15s, color .15s; }
-.header-actions button:hover { color: #18181b; background: #f4f4f5; }
-.header-actions svg { width: 16px; height: 16px; stroke-width: 2; }
-.scroll-region { flex: 1; min-height: 0; overflow-y: auto; padding: 24px 20px; overscroll-behavior: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-.scroll-region::-webkit-scrollbar { display: none; }
-.welcome { display: flex; flex-direction: column; min-height: 100%; }
-.welcome-intro { display: flex; flex-direction: column; align-items: center; text-align: center; margin: auto 0; padding: 32px 16px; }
-.welcome-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: #f4f4f5; border: 1px solid #e4e4e7; margin-bottom: 16px; box-shadow: 0 1px 2px #0000000d; }
-.welcome-icon svg { width: 24px; height: 24px; }
-.welcome h2 { font-size: 20px; font-weight: 600; line-height: 1.4; letter-spacing: -.5px; margin: 0 0 6px; }
-.welcome p { font-size: 14px; line-height: 1.625; color: #71717a; max-width: 320px; margin: 0; }
-.suggestions { margin-top: auto; padding-bottom: 8px; }
-.suggestion-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px; margin-bottom: 10px; font-size: 11px; color: #a1a1aa; }
-.suggestion-label strong { font-size: 12px; font-weight: 500; color: #71717a; }
-.prompt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.prompt-card { display: flex; flex-direction: column; justify-content: space-between; height: 80px; padding: 12px; text-align: left; color: #18181b; background: #fff; border: 1px solid #e4e4e7; border-radius: 8px; box-shadow: 0 1px 2px #0000000d; transition: background .15s, border-color .15s; }
-.prompt-card:hover { background: #fafafa; border-color: #d4d4d8; }
-.prompt-card strong { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 5px; font-size: 12px; font-weight: 600; }
-.prompt-card svg { width: 14px; height: 14px; color: #a1a1aa; stroke-width: 2; }
-.prompt-card:hover svg { color: #18181b; }
-.prompt-card span { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: #71717a; }
-.message { display: flex; gap: 8px; min-width: 0; margin: 0 0 22px; }
-.mini-avatar { display: none; }
-.message-content { min-width: 0; flex: 1; }
-.message-label { color: #71717a; font-size: 11px; margin: 0 2px 6px; }
-.message-label time { margin-left: 8px; color: #a1a1aa; font-size: 10px; }
-.message-body { font-size: 14px; line-height: 1.75; overflow-wrap: anywhere; background: #fafafa; border: 1px solid #e4e4e7; border-radius: 8px; padding: 12px 14px; }
-.message-body.plain { white-space: pre-wrap; }
-.message.user { justify-content: flex-end; margin-left: 30px; }
-.message.user .message-content { flex: 0 1 auto; max-width: 95%; display: flex; flex-direction: column; }
-.message.user .message-body { background: #18181b; border-color: #18181b; color: #fafafa; }
-.message.user .message-label { order: 2; text-align: right; margin: 6px 0 0; }
-.copy-button { display: flex; align-items: center; gap: 5px; border: 0; background: transparent; color: #71717a; padding: 8px 2px 2px; font-size: 11px; }
-.copy-button:hover { color: #18181b; }
-.copy-button svg { width: 12px; height: 12px; }
-.copy-feedback { width: fit-content; max-width: 100%; margin: 5px auto 0; padding: 8px 12px; border-radius: 6px; background: #18181b; color: #fafafa; font-size: 11px; text-align: center; }
-.typing { display: flex; align-items: center; gap: 9px; color: #71717a; font-size: 12px; margin: 15px 0; }
-.typing-dots { display: flex; gap: 4px; }
-.typing-dots i { width: 5px; height: 5px; border-radius: 50%; background: #71717a; animation: pulse 1.2s infinite; }
-.typing-dots i:nth-child(2) { animation-delay: .15s; }
-.typing-dots i:nth-child(3) { animation-delay: .3s; }
-.error-notice { background: #fafafa; border: 1px solid #d4d4d8; color: #3f3f46; border-radius: 8px; padding: 13px; margin: 16px 0; font-size: 12px; line-height: 1.6; }
-.error-notice p { margin: 5px 0 0; }
-.error-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.error-actions button { border: 1px solid #d4d4d8; background: white; color: #27272a; border-radius: 6px; padding: 6px 9px; font-size: 11px; }
-.composer-area { flex-shrink: 0; background: #fff; padding: 16px; border-top: 1px solid #e4e4e7; }
-.composer { display: flex; align-items: flex-end; gap: 8px; }
-.composer textarea { flex: 1; min-width: 0; min-height: 36px; max-height: 145px; resize: none; border: 1px solid #e4e4e7; border-radius: 6px; outline: none; background: #fff; color: #18181b; padding: 7px 12px; line-height: 20px; font-size: 14px; box-shadow: 0 1px 2px #0000000d; }
-.composer textarea:focus { border-color: #18181b; box-shadow: 0 0 0 1px #18181b; }
-.composer textarea::placeholder { color: #a1a1aa; }
-.send-button { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border: 0; border-radius: 6px; background: #18181b; color: #fafafa; box-shadow: 0 1px 2px #0000000d; }
-.send-button:hover:not(:disabled) { background: #27272a; }
-.send-button:disabled { opacity: .5; }
-.send-button svg { width: 16px; height: 16px; stroke-width: 2; }
-.composer-meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 0 4px; color: #a1a1aa; font-size: 11px; }
-.launcher { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: #18181b; color: #fff; box-shadow: 0 10px 15px -3px #0000001a, 0 4px 6px -4px #0000001a; }
-.launcher:hover { background: #27272a; }
-.launcher svg { width: 20px; height: 20px; stroke-width: 2; }
-.launcher .bot { transform-origin: center; animation: heartbeat 2.4s ease-in-out infinite; }
-.chat-panel.is-opening { animation: chat-fade-in 200ms ease-out both; }
-.chat-panel.is-closing { animation: chat-fade-out 180ms ease-in both; pointer-events: none; }
-.launcher .cross { display: none; }
-.launcher[aria-expanded="true"] .bot { display: none; }
-.launcher[aria-expanded="true"] .cross { display: block; }
-.toast { position: absolute; bottom: 80px; right: 15px; width: 270px; max-width: calc(100vw - 64px); padding: 10px 14px; border-radius: 6px; background: #18181b; color: #fff; font-size: 12px; text-align: center; z-index: 2; }
-@keyframes pulse { 0%,70%,100% { opacity: .3; } 35% { opacity: 1; } }
-@keyframes heartbeat { 0%, 40%, 100% { transform: scale(1); } 12% { transform: scale(1.16); } 22% { transform: scale(1); } 30% { transform: scale(1.1); } }
-@keyframes chat-fade-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes chat-fade-out { from { opacity: 1; } to { opacity: 0; } }
-@media (max-width:480px) {
-  /* Clear both the mobile bottom navigation and the scroll-to-top button. */
-  :host { --widget-bottom: max(144px, calc(env(safe-area-inset-bottom) + 132px)); right: max(20px, env(safe-area-inset-right)); }
-  .chat-panel { width: calc(100vw - 40px); }
-  .chat-header { padding: 16px; }
-  .header-main { gap: 10px; }
-  .header-title p { font-size: 11px; }
-  .scroll-region { padding: 20px 16px; }
-  .composer textarea { font-size: 16px; }
-  .composer textarea::placeholder { font-size: 12px; }
+*,*::before,*::after { box-sizing:border-box }
+[hidden] { display:none!important }
+button,textarea { font:inherit; color:inherit; background:none; border:0; margin:0; padding:0 }
+button { cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent }
+button:focus-visible,textarea:focus-visible { outline:2px solid var(--cv-accent); outline-offset:2px }
+button:disabled { cursor:default }
+svg { display:block; width:20px; height:20px; flex:none; stroke:currentColor; fill:none; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round }
+.icon-definitions,.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+h2,h3,strong { margin:0; color:var(--cv-heading); font-family:var(--fontH,inherit); font-weight:700; line-height:1.35 }
+p { margin:0 }
+.chat-panel {
+  position:absolute; inset-inline-end:0; bottom:calc(var(--cv-size) + var(--cv-gap));
+  width:min(388px,calc(100vw - 40px));
+  height:min(598px,calc(100vh - var(--widget-bottom) - var(--cv-size) - 30px));
+  height:min(598px,calc(100dvh - var(--widget-bottom) - var(--cv-size) - 30px));
+  display:flex; flex-direction:column; overflow:hidden; background:var(--cv-bg);
+  border:1px solid var(--cv-line); border-radius:16px; box-shadow:0 8px 36px rgba(10,20,35,.16),0 2px 6px rgba(0,0,0,.05)
 }
-@media (max-height:650px) { .welcome-intro { padding: 20px 8px; } }
-@media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.header-main,.header-actions,.prompt-card,.composer,.message-label,.copy-button,.error-actions,.typing { display:flex; align-items:center }
+.header-main { padding:13px 13px 13px 18px; gap:11px; border-bottom:1px solid var(--cv-line) }
+.brand-mark,.mini-avatar,.prompt-icon,.launcher,.header-actions button,.send-button { display:grid; place-items:center; flex:none }
+.brand-mark { width:38px; height:38px; color:var(--cv-icon); background:var(--cv-tint,var(--cv-soft)); border-radius:12px }
+.brand-mark svg { width:24px; height:24px }
+.header-title { min-width:0; flex:1 }
+.header-title h2 { font-size:16px }
+.header-title p { display:flex; gap:6px; align-items:center; font-size:12px; color:var(--cv-muted) }
+.status-dot { width:6px; height:6px; border-radius:50%; background:var(--cv-muted) }
+.status-dot.ready { background:var(--cv-accent) }
+.status-dot.offline { background:#e28a35 }
+.header-actions button { width:38px; height:38px; border-radius:var(--iconHr,15px) }
+.header-actions button:hover,.copy-button:hover,.error-actions button:hover { background:var(--cv-soft) }
+.header-actions .svgC { stroke:var(--cv-icon) }
+.scroll-region { flex:1; min-height:0; overflow:auto; padding:19px 18px; overscroll-behavior:contain; scrollbar-width:thin }
+.welcome-intro { padding:3px 2px 16px }
+.welcome h3 { font-size:21px; letter-spacing:-.35px; margin-bottom:6px }
+.welcome p,.prompt-card small { color:var(--cv-muted); font-size:13px; line-height:1.5 }
+.prompt-grid { display:grid; gap:8px }
+.prompt-card { width:100%; text-align:start; gap:12px; border:1px solid var(--cv-line); border-radius:12px; padding:11px 12px; line-height:1.4 }
+.prompt-card:hover,.prompt-card:focus-visible { background:var(--cv-tint,var(--cv-soft)); border-color:var(--cv-accent) }
+.prompt-card strong,.prompt-card small { display:block }
+.prompt-card strong { font-size:14px }
+.prompt-card small { margin-top:2px; font-size:12px }
+.prompt-icon { color:var(--cv-icon); width:25px }
+.prompt-card > svg { margin-inline-start:auto; width:17px; height:17px; color:var(--cv-muted) }
+.messages { display:grid; gap:20px; overflow-wrap:anywhere }
+.message { display:flex; gap:9px; min-width:0 }
+.mini-avatar { width:27px; height:27px; border-radius:9px; background:var(--cv-tint,var(--cv-soft)); color:var(--cv-icon) }
+.mini-avatar svg,.copy-button svg { width:16px; height:16px }
+.message-content { min-width:0; max-width:100% }
+.message-label { gap:8px; margin:3px 0 6px; font-weight:700; font-size:13px }
+.message-label time { font-weight:400; color:var(--cv-muted); font-size:11px }
+.message-body { white-space:pre-wrap; line-height:1.7; overflow-wrap:anywhere }
+.message-body pre { background:var(--cv-soft); font:13px/1.55 var(--fontC,monospace); padding:12px; border-radius:9px; overflow:auto; white-space:pre; margin:8px 0 }
+.user { justify-content:flex-end }
+.user .message-content { max-width:90% }
+.user .message-body { background:var(--cv-tint,var(--cv-soft)); padding:9px 14px; border-radius:14px 14px 3px 14px }
+.user .message-label { justify-content:flex-end }
+.copy-button,.error-actions button { gap:6px; padding:6px 9px; font-size:12px; border-radius:8px; margin-top:7px; color:var(--cv-muted) }
+.copy-feedback { font-size:12px; color:var(--cv-muted); text-align:center }
+.typing { gap:9px; color:var(--cv-muted); margin:16px 0 0; font-size:13px }
+.typing-dots { display:flex; gap:4px }
+.typing-dots i { width:5px; height:5px; border-radius:50%; background:var(--cv-icon); animation:pulse 1.1s ease infinite }
+.typing-dots i:nth-child(2) { animation-delay:.15s }
+.typing-dots i:nth-child(3) { animation-delay:.3s }
+.error-notice { padding:14px; background:var(--cv-soft); border-radius:12px; margin-top:16px; font-size:13px }
+.error-notice p { margin-top:6px; overflow-wrap:anywhere }
+.error-actions { gap:8px; flex-wrap:wrap }
+.error-actions button { color:var(--cv-ink); background:var(--cv-bg); border:1px solid var(--cv-line); font-weight:700 }
+.composer-area { padding:12px 15px 11px; border-top:1px solid var(--cv-line) }
+.composer { background:var(--cv-soft); border-radius:23px; padding:5px 6px 5px 15px; gap:8px; align-items:flex-end }
+.composer:focus-within { box-shadow:0 0 0 1.5px var(--cv-accent) }
+.composer textarea { display:block; flex:1; min-width:0; min-height:36px; resize:none; padding:7px 0; line-height:22px; outline:none; max-height:min(132px,24dvh) }
+.composer textarea::placeholder { color:var(--cv-muted); opacity:1 }
+.send-button,.launcher { border-radius:var(--buttonR,50px); color:white; background:var(--cv-accent) }
+.send-button { width:36px; height:36px }
+.send-button:disabled { background:var(--cv-bg); color:var(--cv-muted) }
+.launcher { width:var(--cv-size); height:var(--cv-size); box-shadow:0 3px 10px rgba(0,0,0,.15) }
+.launcher svg { width:22px; height:22px }
+.launcher[aria-expanded="true"] .bot,.launcher[aria-expanded="false"] .cross { display:none }
+.launcher:hover,.send-button:enabled:hover { filter:brightness(.93) }
+.composer-meta { font-size:11px; line-height:1.4; color:var(--cv-muted); text-align:center; margin-top:8px }
+.toast { position:absolute; right:0; bottom:64px; padding:9px 14px; border-radius:12px; background:var(--cv-heading); color:var(--cv-bg); width:max-content; max-width:80vw }
+.chat-panel.is-opening { animation:panel-in .16s ease-out }
+.chat-panel.is-closing { pointer-events:none; animation:panel-in .14s ease-in reverse both }
+@keyframes panel-in { from { opacity:0; transform:translateY(6px) } to { opacity:1; transform:none } }
+@keyframes pulse { 0%,100% { opacity:.35 } 50% { opacity:1 } }
+@media (max-width:896px) {
+  :host { --cv-size:40px; --widget-bottom:calc(68px + env(safe-area-inset-bottom)); right:max(10px,env(safe-area-inset-right)) }
+  .chat-panel { width:min(388px,calc(100vw - 20px)) }
+  .composer textarea { font-size:16px }
+  .composer textarea::placeholder { font-size:14px }
+}
+@media (max-width:480px),(max-height:530px) {
+  .chat-panel { position:fixed; inset-inline:10px; width:auto; bottom:calc(var(--widget-bottom) + var(--cv-size) + 10px);
+    height:min(600px,calc(100dvh - var(--widget-bottom) - var(--cv-size) - 22px - env(safe-area-inset-top))) }
+  .scroll-region { padding:15px 14px }
+  .header-main { padding:11px 9px 11px 14px; gap:9px }
+  .composer-area { padding:10px 12px }
+  .welcome h3 { font-size:19px }
+  .prompt-grid { gap:7px }
+  .prompt-card { padding:9px 11px }
+}
+@media (max-width:360px),(max-height:530px) {
+  .brand-mark,.composer-meta { display:none }
+  .header-title h2 { font-size:15px }
+  .header-main { padding-block:6px }
+}
+:host([data-keyboard]) .chat-panel { position:fixed; bottom:var(--cv-inset); height:var(--cv-visible); max-height:600px; border-radius:12px 12px 0 0 }
+:host([data-keyboard]) .composer-meta { display:none }
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important } }
 </style>
 
   <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="i-welcome" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m9 8 4 4-4 4M14 16h1"/></symbol>
-    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m5 6 6 6-6 6M14 18h5"/></symbol>
-    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
-    <symbol id="i-bot" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="14" rx="4"/><path d="M12 3v4M1 12v5m22-5v5M8 12v2m8-2v2m-8 3h8"/><circle cx="12" cy="2" r="1"/></symbol>
-    <symbol id="i-spark" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="14" rx="4"/><path d="M12 3v4M1 12v5m22-5v5M8 12v2m8-2v2m-8 3h8"/></symbol>
-    <symbol id="i-send" viewBox="0 0 24 24"><path d="m21 3-7 18-4-7-7-4 18-7ZM10 14 21 3"/></symbol>
-    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V3H3v13h5"/></symbol>
-    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 8M3 4v6h6"/></symbol>
-    <symbol id="i-minus" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-bot" viewBox="0 0 24 24"><path d="M22 10V13C22 17 20 19 16 19H15.5C15.19 19 14.89 19.15 14.7 19.4L13.2 21.4C12.54 22.28 11.46 22.28 10.8 21.4L9.3 19.4C9.14 19.18 8.77 19 8.5 19H8C4 19 2 18 2 13V8C2 4 4 2 8 2H14"/><path class="svgC" d="M19.5 7C20.8807 7 22 5.88071 22 4.5C22 3.11929 20.8807 2 19.5 2C18.1193 2 17 3.11929 17 4.5C17 5.88071 18.1193 7 19.5 7Z"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path class="svgC" d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><g transform="translate(12.000000, 12.000000) rotate(-90.000000) translate(-12.000000, -12.000000) translate(5.500000, 4.000000)"><line x1="6.7743" x2="6.7743" y1="15.7501" y2="0.7501"/><path d="M12.7988,9.6998 C12.7988,9.6998 9.5378,15.7498 6.7758,15.7498 C4.0118,15.7498 0.7498,9.6998 0.7498,9.6998"/></g></symbol>
+    <symbol id="i-time" viewBox="0 0 24 24"><g transform="translate(2.000000, 2.000000)"><path d="M0.7501,10.0001 C0.7501,16.9371 3.0631,19.2501 10.0001,19.2501 C16.9371,19.2501 19.2501,16.9371 19.2501,10.0001 C19.2501,3.0631 16.9371,0.7501 10.0001,0.7501 C3.0631,0.7501 0.7501,3.0631 0.7501,10.0001 Z"/><polyline class="svgC" points="13.3902 12.0181 9.9992 9.9951 9.9992 5.6341"/></g></symbol>
+    <symbol id="i-stats" viewBox="0 0 24 24"><g transform="translate(2.300000, 2.300000)"><line class="svgC" x1="5.18305279" x2="5.18305279" y1="7.960947" y2="14.6546312"/><line class="svgC" x1="9.73684179" x2="9.73684179" y1="4.757368" y2="14.6552627"/><line class="svgC" x1="14.2156838" x2="14.2156838" y1="11.498211" y2="14.6550531"/><path d="M-3.55271368e-14,9.73684211 C-3.55271368e-14,2.43473684 2.43473684,2.13162821e-14 9.73684211,2.13162821e-14 C17.0389474,2.13162821e-14 19.4736842,2.43473684 19.4736842,9.73684211 C19.4736842,17.0389474 17.0389474,19.4736842 9.73684211,19.4736842 C2.43473684,19.4736842 -3.55271368e-14,17.0389474 -3.55271368e-14,9.73684211 Z"/></g></symbol>
+    <symbol id="i-paper" viewBox="0 0 24 24"><g transform="translate(3.649800, 2.749900)"><line class="svgC" x1="10.6555" x2="5.2555" y1="12.6999" y2="12.6999"/><line class="svgC" x1="8.6106" x2="5.2546" y1="8.6886" y2="8.6886"/><path d="M16.51,5.55 L10.84,0.15 C10.11,0.05 9.29,0 8.39,0 C2.1,0 -1.95399252e-14,2.32 -1.95399252e-14,9.25 C-1.95399252e-14,16.19 2.1,18.5 8.39,18.5 C14.69,18.5 16.79,16.19 16.79,9.25 C16.79,7.83 16.7,6.6 16.51,5.55 Z"/><path d="M10.2844,0.0827 L10.2844,2.7437 C10.2844,4.6017 11.7904,6.1067 13.6484,6.1067 L16.5994,6.1067"/></g></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line class="svgC" x1="3" x2="3.01" y1="6" y2="6"/><line class="svgC" x1="3" x2="3.01" y1="12" y2="12"/><line class="svgC" x1="3" x2="3.01" y1="18" y2="18"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="14" rx="4"/><path d="M16 5Q16 2 12 2H7Q3 2 3 6v8q0 3 2 3"/></symbol>
   </svg>
-  <main id="chatPanel" hidden="hidden" class="chat-panel" aria-label="CSIT Vault AI assistant">
+  <section role="dialog" id="chatPanel" hidden="hidden" class="chat-panel" aria-label="CSIT Vault AI assistant">
     <header class="chat-header">
       <div class="header-main">
-        <span class="brand-mark"><svg aria-hidden="true"><use href="#i-terminal"/></svg></span>
-        <div class="header-title"><h1>CSIT Vault Assistant</h1><p>Coursework &amp; curriculum study assistant</p></div>
+        <span class="brand-mark"><svg aria-hidden="true"><use href="#i-bot"/></svg></span>
+        <div class="header-title">
+          <h2>CSIT Vault AI</h2>
+          <p><span id="statusDot" class="status-dot" aria-hidden="true"></span><span id="connectionStatus" role="status">Study assistant</span></p>
+        </div>
         <div class="header-actions">
           <button type="button" data-new-chat="" title="New conversation" aria-label="New conversation"><svg aria-hidden="true"><use href="#i-reset"/></svg></button>
           <button type="button" id="closeChat" title="Collapse chat" aria-label="Collapse chat"><svg aria-hidden="true"><use href="#i-minus"/></svg></button>
         </div>
       </div>
-      <span id="statusDot" hidden="hidden"></span>
-      <span id="connectionStatus" class="sr-only" role="status">Connecting...</span>
     </header>
-    <div class="scroll-region" id="scrollRegion">
+    <div class="scroll-region" id="scrollRegion" tabindex="-1">
       <section class="welcome" id="welcomeSection">
         <div class="welcome-intro">
-          <div class="welcome-icon"><svg aria-hidden="true"><use href="#i-welcome"/></svg></div>
-          <h2>Welcome to CSIT Vault</h2>
-          <p>Ask questions regarding computer science concepts, algorithms, databases, and coursework.</p>
+          <h3>What are you studying?</h3>
+          <p>Ask about a CSIT topic or try a question below.</p>
         </div>
         <div class="suggestions">
-          <div class="suggestion-label"><strong>Suggested Prompts</strong><span>Click to send</span></div>
           <div class="prompt-grid">
-            <button class="prompt-card" type="button" data-prompt="Explain paging vs. segmentation with a simple example."><strong>OS Memory<svg aria-hidden="true"><use href="#i-arrow"/></svg></strong><span>Paging vs segmentation</span></button>
-            <button class="prompt-card" type="button" data-prompt="Walk me through Dijkstra's shortest path algorithm with an example."><strong>Algorithms<svg aria-hidden="true"><use href="#i-arrow"/></svg></strong><span>Dijkstra shortest path</span></button>
-            <button class="prompt-card" type="button" data-prompt="Explain 1NF, 2NF, and 3NF with a practical database example."><strong>DBMS Prep<svg aria-hidden="true"><use href="#i-arrow"/></svg></strong><span>SQL normalization forms</span></button>
-            <button class="prompt-card" type="button" data-prompt="Quiz me with 5 multiple-choice questions on computer networks. Let me answer before showing the solutions."><strong>Quick Quiz<svg aria-hidden="true"><use href="#i-arrow"/></svg></strong><span>5 MCQs on computer networks</span></button>
+            <button class="prompt-card" type="button" data-prompt="Explain paging vs. segmentation with a simple example."><span class="prompt-icon"><svg aria-hidden="true"><use href="#i-time"/></svg></span><span><strong>Operating systems</strong><small>Paging vs. segmentation</small></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            <button class="prompt-card" type="button" data-prompt="Walk me through Dijkstra's shortest path algorithm with an example."><span class="prompt-icon"><svg aria-hidden="true"><use href="#i-stats"/></svg></span><span><strong>Algorithms</strong><small>Dijkstra’s shortest path</small></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            <button class="prompt-card" type="button" data-prompt="Explain 1NF, 2NF, and 3NF with a practical database example."><span class="prompt-icon"><svg aria-hidden="true"><use href="#i-paper"/></svg></span><span><strong>Database systems</strong><small>Explain 1NF, 2NF and 3NF</small></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            <button class="prompt-card" type="button" data-prompt="Quiz me with 5 multiple-choice questions on computer networks. Let me answer before showing the solutions."><span class="prompt-icon"><svg aria-hidden="true"><use href="#i-list"/></svg></span><span><strong>Quick quiz</strong><small>Five networking questions</small></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
           </div>
         </div>
       </section>
@@ -175,22 +196,22 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
     <footer class="composer-area">
       <form id="chatForm" class="composer">
         <label class="sr-only" for="chatInput">Your CSIT or programming question</label>
-        <textarea id="chatInput" placeholder="Ask a question about coursework..." rows="1" maxlength="4000"></textarea>
+        <textarea id="chatInput" placeholder="Ask a study question…" rows="1" maxlength="4000"></textarea>
         <button type="submit" class="send-button" id="sendButton" aria-label="Send question" disabled="disabled"><svg aria-hidden="true"><use href="#i-send"/></svg></button>
       </form>
-      <div class="composer-meta"><span>Press Enter to send</span><span>v1.0.0</span></div>
+      <div class="composer-meta">Check important answers against your syllabus.</div>
       <span class="sr-only" id="characterCount">0 / 4000</span>
     </footer>
-  </main>
+  </section>
   <div class="toast" id="toast" role="status" hidden="hidden"></div>
 
 <button id="launcher" class="launcher" type="button" aria-label="Open CSIT Vault AI" aria-expanded="false" aria-controls="chatPanel">
   <svg class="bot" aria-hidden="true"><use href="#i-bot"/></svg>
-  <svg class="cross" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+  <svg class="cross" aria-hidden="true"><use href="#i-minus"/></svg>
 </button>
 </template>
 <script>
-// Keep this script XML-safe for Blogger without CDATA wrappers.
+//<![CDATA[
 (() => {
   'use strict';
   const template = document.getElementById('csit-vault-template');
@@ -202,7 +223,8 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   (document.body || document.documentElement).append(host);
   const $ = id => root.getElementById(id);
   // Public URL only: never put your Gemini API key in this file.
-  const apiBase = 'https://the-csit-vault-chatbot-1.onrender.com';
+  const apiBase = 'local' === new URLSearchParams(location.search).get('api') && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+    ? location.origin : 'https://the-csit-vault-chatbot-iale.onrender.com';
   let panelOpen = false;
   let panelAnimationTimer;
   function toggle(open) {
@@ -219,31 +241,52 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
       panel.hidden = false;
       if (!reduceMotion) {
         panel.classList.add('is-opening');
-        panelAnimationTimer = setTimeout(() => panel.classList.remove('is-opening'), 200);
+        panelAnimationTimer = setTimeout(() => panel.classList.remove('is-opening'), 160);
       }
       syncInput();
-      input.focus({ preventScroll: true });
+      // Open the dialog without summoning the software keyboard.
+      $('closeChat').focus({ preventScroll: true });
     } else {
-      $('launcher').focus();
+      $('launcher').focus({ preventScroll: true });
+      host.removeAttribute('data-keyboard');
       if (reduceMotion) panel.hidden = true;
       else {
         panel.classList.add('is-closing');
         panelAnimationTimer = setTimeout(() => {
           panel.hidden = true;
           panel.classList.remove('is-closing');
-        }, 180);
+        }, 140);
       }
     }
   }
   const input = $('chatInput');
+  // Follow the visible viewport on phones only while the user is typing.
+  const viewport = window.visualViewport;
+  function fitKeyboard() {
+    const inset = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+    const raised = panelOpen && root.activeElement === input && inset > 90;
+    host.toggleAttribute('data-keyboard', raised);
+    if (raised) {
+      host.style.setProperty('--cv-inset', Math.ceil(inset) + 'px');
+      host.style.setProperty('--cv-visible', Math.floor(viewport.height - 8) + 'px');
+    }
+  }
+  if (viewport) {
+    input.addEventListener('focus', () => {
+      fitKeyboard();
+      viewport.addEventListener('resize', fitKeyboard);
+      viewport.addEventListener('scroll', fitKeyboard);
+    });
+    input.addEventListener('blur', () => {
+      viewport.removeEventListener('resize', fitKeyboard);
+      viewport.removeEventListener('scroll', fitKeyboard);
+      host.removeAttribute('data-keyboard');
+    });
+  }
   let history = [];
   let pending = null;
   let generation = 0;
-  let healthGeneration = 0;
-  let healthRetryTimer;
   let lastPrompt = '';
-  let serviceUnavailable = false;
-  let retryIsHealthCheck = false;
   let toastTimer;
   function icon(name) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -255,68 +298,24 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   }
 
   function syncInput() {
-    input.style.height = 'auto';
-    input.style.height = Math.min(input.scrollHeight, 145) + 'px';
+    if (panelOpen) {
+      input.style.height = 'auto';
+      input.style.height = Math.min(input.scrollHeight, 132) + 'px';
+    }
     $('characterCount').textContent = input.value.length + ' / 4000';
-    $('sendButton').disabled = !input.value.trim() || Boolean(pending) || serviceUnavailable;
+    $('sendButton').disabled = !input.value.trim() || Boolean(pending);
   }
 
   function fillPrompt(text) {
     input.value = text;
     syncInput();
-    input.focus();
+    if (panelOpen) input.focus({ preventScroll: true });
   }
 
   function setStatus(text, mode = '') {
     $('connectionStatus').textContent = text;
     $('statusDot').className = 'status-dot ' + mode;
     $('statusDot').title = text;
-  }
-
-  async function checkHealth(attempt = 0) {
-    clearTimeout(healthRetryTimer);
-    const healthId = ++healthGeneration;
-    const chatId = generation;
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 90000);
-    setStatus('Connecting…');
-    try {
-      const response = await fetch(apiBase + '/health', { signal: controller.signal, cache: 'no-store' });
-      if (!response.ok) throw new Error('HTTP_' + response.status);
-      let data;
-      try { data = await response.json(); } catch { throw new Error('INVALID_RESPONSE'); }
-      if (!data || data.status !== 'OK') throw new Error('INVALID_RESPONSE');
-      if (healthId !== healthGeneration || chatId !== generation) return;
-      serviceUnavailable = data.apiKeyConfigured === false || ['not_configured', 'unavailable'].includes(data.aiStatus);
-      setStatus(serviceUnavailable ? 'Temporarily unavailable' : data.aiStatus === 'ready' ? 'Ready to help' : 'Server connected', serviceUnavailable ? 'offline' : 'ready');
-      if (serviceUnavailable) showError('The site owner needs to restore the AI connection. Please check back later.', { configuration: true });
-      if (retryIsHealthCheck) {
-        if (serviceUnavailable) {
-          $('errorText').textContent = 'The assistant is still unavailable. The site owner needs to restore the AI connection.';
-        } else {
-          $('errorNotice').hidden = true;
-          retryIsHealthCheck = false;
-        }
-      }
-    } catch (error) {
-      if (healthId !== healthGeneration || chatId !== generation) return;
-      console.warn('CSIT Vault health check failed:', apiBase + '/health', error);
-      setStatus('Connection unavailable', 'offline');
-      const detail = error.name === 'AbortError'
-        ? 'The server took too long to respond. It may still be starting up.'
-        : error.message === 'INVALID_RESPONSE'
-          ? 'The connection check returned an unexpected response.'
-          : error.message.startsWith('HTTP_')
-            ? 'The connection check returned HTTP ' + error.message.slice(5) + '.'
-            : 'Your browser could not complete the connection check. This may be a temporary network issue or a request blocked by the page or browser.';
-      showError(detail + (attempt === 0 ? ' Retrying the connection check shortly. You can still try sending a question.' : ' Try sending a question or select Check connection.'), { connection: true });
-      if (attempt === 0) {
-        healthRetryTimer = setTimeout(() => {
-          if (healthId !== healthGeneration || chatId !== generation) return;
-          checkHealth(1);
-        }, 4000);
-      }
-    } finally { clearTimeout(timeout); syncInput(); }
   }
 
   function toast(text) {
@@ -369,7 +368,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
     if (role === 'assistant') {
       const avatar = document.createElement('span');
       avatar.className = 'mini-avatar';
-      avatar.append(icon('spark'));
+      avatar.append(icon('bot'));
       article.append(avatar);
     }
     const content = document.createElement('div');
@@ -385,8 +384,16 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
     const body = document.createElement('div');
     body.className = 'message-body';
     const displayText = role === 'assistant' ? cleanAnswer(text) : text;
-    body.textContent = displayText;
-    body.classList.add('plain');
+    if (role === 'assistant') {
+      for (const part of text.split(/(\x60{3}[^\n]*\n[\s\S]*?\x60{3})/g)) {
+        if (!part) continue;
+        if (part.startsWith('\x60\x60\x60')) {
+          const code = document.createElement('pre');
+          code.textContent = part.replace(/^\x60{3}[^\n]*\n/, '').replace(/\x60{3}$/, '').trimEnd();
+          body.append(code);
+        } else body.append(document.createTextNode(cleanAnswer(part)));
+      }
+    } else body.textContent = text;
     content.append(label, body);
     if (role === 'assistant') {
       const copy = document.createElement('button');
@@ -402,29 +409,29 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
     }
     article.append(content);
     $('messages').append(article);
-    scrollToEnd();
+    // Keep the start of a long explanation visible on small screens.
+    const scroller = $('scrollRegion');
+    if (role === 'assistant' && article.offsetHeight > scroller.clientHeight - 32) {
+      scroller.scrollTop += article.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 12;
+    } else scrollToEnd();
   }
 
   function scrollToEnd() { $('scrollRegion').scrollTop = $('scrollRegion').scrollHeight; }
 
-  function showError(message, { retryable = false, configuration = false, connection = false } = {}) {
-    $('errorTitle').textContent = configuration ? 'The assistant is taking a break' : connection ? 'Connection check interrupted' : "Couldn't get an answer";
+  function showError(message, { retryable = false, configuration = false } = {}) {
+    $('errorTitle').textContent = configuration ? 'The assistant is taking a break' : "Couldn't get an answer";
     $('errorText').textContent = message;
     $('errorNotice').hidden = false;
-    retryIsHealthCheck = configuration || connection;
-    $('retryButton').hidden = !(retryable || retryIsHealthCheck);
-    $('retryButton').textContent = retryIsHealthCheck ? 'Check connection' : 'Try again';
     $('editButton').hidden = !lastPrompt;
-    serviceUnavailable = configuration;
+    $('retryButton').hidden = !retryable;
+    syncInput();
     scrollToEnd();
   }
 
   async function sendMessage(text, isRetry = false) {
-    if (!text.trim() || pending || serviceUnavailable) return;
+    if (!text.trim() || pending) return;
     if (text.length > 4000) { toast('Please keep your question under 4,000 characters.'); return; }
     text = text.trim();
-    clearTimeout(healthRetryTimer);
-    retryIsHealthCheck = false;
     const id = ++generation;
     const controller = new AbortController();
     pending = controller;
@@ -433,7 +440,11 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
     $('errorNotice').hidden = true;
     $('welcomeSection').hidden = true;
     if (!isRetry) appendMessage(text, 'user');
-    input.value = '';
+    if (!isRetry && input.value.trim() === text) input.value = '';
+    // Sending disables or hides the triggering button. Keep Escape and scrolling inside the chat.
+    if (panelOpen && (root.activeElement !== input || window.matchMedia('(pointer: coarse)').matches)) {
+      $('scrollRegion').focus({ preventScroll: true });
+    }
     syncInput();
     $('typingIndicator').hidden = false;
     $('messages').setAttribute('aria-busy', 'true');
@@ -449,16 +460,19 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
       let data;
       try { data = await response.json(); } catch { throw new Error('INVALID_RESPONSE'); }
       if (id !== generation) return;
+      if (!data || typeof data !== 'object') throw new Error('INVALID_RESPONSE');
       if (!response.ok || data.success === false) {
         // Do not render raw errors from an older backend as assistant answers.
         const configuration = ['API_KEY_REVOKED', 'API_KEY_INVALID', 'API_KEY_MISSING', 'MODEL_UNAVAILABLE'].includes(data.code);
         const messages = {
-          API_KEY_REVOKED: 'The site owner needs to update the AI connection. Your question is still here; please check back later.',
+          API_KEY_REVOKED: 'The site owner needs to update the AI connection. Please check back later.',
           API_KEY_INVALID: 'The site owner needs to check the AI connection. Please check back later.',
           API_KEY_MISSING: 'The assistant is still being set up. Please check back soon.',
           MODEL_UNAVAILABLE: 'The assistant needs a service update. Please check back later.',
           RATE_LIMITED: 'The assistant has reached its usage limit. Please try again later.',
           AI_TIMEOUT: 'That took longer than expected. Your question is saved here so you can try again.',
+          AI_BUSY: 'The assistant is busy. Please try again shortly.',
+          AI_REQUEST_FAILED: 'Please rephrase your question and try again.',
           AI_UNAVAILABLE: 'The assistant could not connect right now. Please try again shortly.',
           EMPTY_RESPONSE: 'No answer came back. Try again or edit your question.',
           RESPONSE_BLOCKED: 'The assistant could not answer that question. Try rephrasing it as a study question.',
@@ -470,6 +484,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
         return;
       }
       if (typeof data.reply !== 'string' || !data.reply.trim()) throw new Error('INVALID_RESPONSE');
+      $('typingIndicator').hidden = true;
       appendMessage(data.reply, 'assistant');
       history.push({ role: 'user', text }, { role: 'model', text: data.reply.slice(0, 30000) });
       history = history.slice(-10);
@@ -485,7 +500,6 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
         $('typingIndicator').hidden = true;
         $('messages').setAttribute('aria-busy', 'false');
         syncInput();
-        input.focus({ preventScroll: true });
       }
     }
   }
@@ -496,7 +510,6 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
     pending = null;
     history = [];
     lastPrompt = '';
-    retryIsHealthCheck = false;
     $('messages').replaceChildren();
     $('messages').setAttribute('aria-busy', 'false');
     $('welcomeSection').hidden = false;
@@ -505,8 +518,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
     input.value = '';
     syncInput();
     $('scrollRegion').scrollTop = 0;
-    checkHealth();
-    input.focus({ preventScroll: true });
+    setStatus('Study assistant');
   }
 
   $('chatForm').addEventListener('submit', event => { event.preventDefault(); sendMessage(input.value); });
@@ -518,12 +530,12 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   });
   root.querySelectorAll('[data-prompt]').forEach(button => {
     button.addEventListener('click', () => {
-      if (pending || serviceUnavailable) { fillPrompt(button.dataset.prompt); return; }
+      if (pending) return;
       sendMessage(button.dataset.prompt);
     });
   });
   root.querySelectorAll('[data-new-chat]').forEach(button => button.addEventListener('click', newChat));
-  $('retryButton').addEventListener('click', () => retryIsHealthCheck ? checkHealth() : sendMessage(lastPrompt, true));
+  $('retryButton').addEventListener('click', () => sendMessage(lastPrompt, true));
   $('editButton').addEventListener('click', () => fillPrompt(lastPrompt));
   $('closeChat').addEventListener('click', () => toggle(false));
   $('launcher').addEventListener('click', () => toggle(!panelOpen));
@@ -536,8 +548,8 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
     use.replaceWith(...Array.from(symbol.childNodes, node => node.cloneNode(true)));
   });
   syncInput();
-  checkHealth();
 })();
+//]]>
 </script>
 <!-- BLOGGER WIDGET END -->
 </body>
