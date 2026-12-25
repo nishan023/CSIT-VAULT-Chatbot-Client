@@ -14,6 +14,8 @@ The published widget calls [the blog's Render service](https://the-csit-vault-ch
 ## Using the widget
 
 - The panel follows Plus UI's typography, icons, active palette, dark mode and mobile navigation. The widget uses the theme's existing CSS variables with standalone fallbacks.
+- Resource lookups (such as "Where is Cryptography?") display matching public posts and pages from The CSIT Vault in safe DOM-rendered cards with a "Go" button linking directly to each trusted `https://www.dhakalnishan.com.np/...` page.
+- Site search covers public Blogger posts and pages (not external PDFs or Google Drive file contents). When no close match exists or site search is temporarily unavailable, the widget says so clearly alongside the general AI study answer.
 - Opening and resetting the chat leave the software keyboard closed. Tap the input to write or select a suggested question to send it immediately.
 - Enter sends a question. Shift+Enter adds a line. Escape or the close button collapses the panel and preserves your draft.
 - Opening the chat makes no API request. Real question failures offer editing or a manual retry when appropriate.

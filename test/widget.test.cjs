@@ -51,6 +51,31 @@ test('Plus UI chatbot, touch and keyboard',async t=>{
         if(data.prompt==='invalid')return route.fulfill({contentType:'text/html',body:'<html>Unavailable</html>'});
         if(data.prompt==='key')return route.fulfill({status:503,json:{success:false,code:'API_KEY_INVALID',error:'private provider detail'}});
         if(data.prompt==='hold')await new Promise(resolve=>{release=resolve;});
+        if(data.prompt==='Where is Cryptography?')return route.fulfill({json:{
+          success:true,
+          reply:'Here are the matching Cryptography pages on The CSIT Vault.',
+          answerSource:'site_and_ai',
+          siteSearch:{
+            status:'matched',
+            coverage:'public_posts_and_pages',
+            results:[
+              {title:'Cryptography',url:'https://www.dhakalnishan.com.np/p/cryptography.html',excerpt:'Cryptography (5th Semester) resource page on The CSIT Vault.',kind:'page',semester:'5th Semester'},
+              {title:'Cryptography Lab Reports <img src=x onerror=alert(1)>',url:'https://www.dhakalnishan.com.np/2025/06/cryptography%20.html',excerpt:'<script>alert(1)</script>Encryption notes and lab reports.',kind:'post',semester:'5th Semester'},
+              {title:'Duplicate Cryptography',url:'https://www.dhakalnishan.com.np/p/cryptography.html',excerpt:'Should be deduped.',kind:'page'},
+              {title:'Unsafe JS',url:'javascript:alert(1)',excerpt:'Blocked scheme.',kind:'page'},
+              {title:'Evil Host',url:'https://evil.example/phish',excerpt:'Blocked domain.',kind:'page'},
+              {title:'Insecure HTTP',url:'http://www.dhakalnishan.com.np/p/http.html',excerpt:'Blocked protocol.',kind:'page'}
+            ]
+          }
+        }});
+        if(data.prompt==='nomatch')return route.fulfill({json:{
+          success:true,reply:'Here is a general answer.',answerSource:'ai_general',
+          siteSearch:{status:'no_match',coverage:'public_posts_and_pages',results:[]}
+        }});
+        if(data.prompt==='unavail')return route.fulfill({json:{
+          success:true,reply:'General study answer while search is down.',answerSource:'ai_general',
+          siteSearch:{status:'unavailable',coverage:'public_posts_and_pages',results:[]}
+        }});
         return route.fulfill({json:{success:true,reply:'**Safe** <img src=x onerror=alert(1)>\n\n\x60\x60\x60js\nx ** 2\n\x60\x60\x60'}});
       }
       return route.abort();
@@ -71,10 +96,18 @@ test('Plus UI chatbot, touch and keyboard',async t=>{
     assert.equal((await readWidget(page)).bg,'rgb(30, 30, 30)');
     assert.equal((await readWidget(page)).color,'rgb(3, 90, 240)');
     await tap('.prompt-card:first-child');
-    await page.locator('.assistant pre').waitFor();
+    await page.locator('.site-results .result-card').first().waitFor();
     assert.equal((await readWidget(page)).keyboard,false);
+    assert.equal(await page.locator('.site-results .result-card').count(),2);
+    const goLinks=await page.locator('.site-results a.result-go').evaluateAll(els=>els.map(a=>({text:a.textContent,href:a.getAttribute('href'),label:a.getAttribute('aria-label')})));
+    assert.deepEqual(goLinks.map(l=>[l.text,l.href]),[
+      ['Go','https://www.dhakalnishan.com.np/p/cryptography.html'],
+      ['Go','https://www.dhakalnishan.com.np/2025/06/cryptography%20.html']
+    ]);
+    assert.match(goLinks[0].label,/Go to Cryptography/);
     assert.equal(await page.locator('.assistant img').count(),0);
-    assert.equal(await page.locator('.assistant pre').textContent(),'x ** 2');
+    assert.equal(await page.locator('.assistant script').count(),0);
+    assert.equal((await readWidget(page)).fits,true,'Result cards must not overflow at '+width);
     await tap('#chatInput');
     assert((await readWidget(page)).keyboard);
     await page.locator('#chatInput').fill('Follow up');
@@ -82,7 +115,8 @@ test('Plus UI chatbot, touch and keyboard',async t=>{
     const reopened=await readWidget(page);
     assert(!reopened.keyboard && reopened.draft==='Follow up');
     await tap('#sendButton');
-    await page.locator('.assistant').nth(1).waitFor();
+    await page.locator('.assistant pre').waitFor();
+    assert.equal(await page.locator('.assistant pre').textContent(),'x ** 2');
     assert.deepEqual(history[1].history.map(m=>m.role),['user','model']);
     assert.equal((await readWidget(page)).keyboard,false);
     await page.locator('#chatInput').fill('quota');
@@ -92,13 +126,19 @@ test('Plus UI chatbot, touch and keyboard',async t=>{
     await tap('#retryButton');await page.locator('.assistant').nth(2).waitFor();
     assert.equal(await page.locator('.message.user').count(),3);
     assert.equal((await readWidget(page)).draft,'Next question');
+    await page.locator('#chatInput').fill('nomatch');
+    await tap('#sendButton');
+    await page.getByText(/No close match found/i).waitFor();
+    await page.locator('#chatInput').fill('unavail');
+    await tap('#sendButton');
+    await page.getByText(/Site search is temporarily unavailable/i).waitFor();
     for(const [prompt,expected,retry] of [['key',/site owner/,false],['invalid',/unexpected/,true],['offline',/Unable to connect/,true]]) {
       await page.locator('#chatInput').fill(prompt);
       await tap('#sendButton');
       await page.locator('#errorNotice').waitFor();
       assert.match(await page.locator('#errorText').textContent(),expected);
       assert.equal(await page.locator('#retryButton').isVisible(),retry);
-      assert.equal(await page.locator('.assistant').count(),3);
+      assert.equal(await page.locator('.assistant').count(),5);
     }
     await tap('#editButton');
     assert.equal((await readWidget(page)).draft,'offline');

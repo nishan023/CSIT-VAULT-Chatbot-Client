@@ -91,6 +91,19 @@ p { margin:0 }
 .user .message-label { justify-content:flex-end }
 .copy-button,.error-actions button { gap:6px; padding:6px 9px; font-size:12px; border-radius:8px; margin-top:7px; color:var(--cv-muted) }
 .copy-feedback { font-size:12px; color:var(--cv-muted); text-align:center }
+.site-results { margin-top:11px; padding:10px; border:1px solid var(--cv-line); border-radius:12px; background:var(--cv-soft) }
+.site-results-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; font-size:12px; font-weight:700; color:var(--cv-heading) }
+.site-results-scope { font-weight:400; font-size:11px; color:var(--cv-muted); white-space:nowrap }
+.result-list { list-style:none; margin:0; padding:0; display:grid; gap:7px }
+.result-card { display:flex; align-items:center; gap:10px; padding:9px 10px; border:1px solid var(--cv-line); border-radius:10px; background:var(--cv-bg); min-width:0 }
+.result-info { flex:1; min-width:0; display:grid; gap:2px }
+.result-meta { font-size:11px; font-weight:600; color:var(--cv-accent); line-height:1.3 }
+.result-title { font-size:13px; line-height:1.35; overflow-wrap:anywhere }
+.result-excerpt { font-size:12px; line-height:1.4; color:var(--cv-muted); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere }
+.result-go { flex:none; display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:36px; padding:0 12px; border-radius:var(--buttonR,50px); background:var(--cv-accent); color:#fff; font-size:12px; font-weight:700; text-decoration:none; white-space:nowrap; transition:filter .15s ease }
+.result-go:hover { filter:brightness(.92) }
+.result-go:focus-visible { outline:2px solid var(--cv-accent); outline-offset:2px }
+.answer-source-note { margin-top:7px; font-size:11.5px; line-height:1.4; color:var(--cv-muted) }
 .typing { gap:9px; color:var(--cv-muted); margin:16px 0 0; font-size:13px }
 .typing-dots { display:flex; gap:4px }
 .typing-dots i { width:5px; height:5px; border-radius:50%; background:var(--cv-icon); animation:pulse 1.1s ease infinite }
@@ -174,13 +187,13 @@ p { margin:0 }
       <section class="welcome" id="welcomeSection">
         <div class="welcome-intro">
           <h3>What are you studying?</h3>
-          <p>Ask about a CSIT topic or try a question below.</p>
+          <p>Ask a CSIT study question or search The CSIT Vault for notes &amp; pages.</p>
         </div>
         <div class="suggestions">
           <div class="prompt-grid">
+            <button class="prompt-card" type="button" data-prompt="Where is Cryptography?"><span class="prompt-icon"><svg aria-hidden="true"><use href="#i-paper"/></svg></span><span><strong>Find resources</strong><small>Where is Cryptography?</small></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
             <button class="prompt-card" type="button" data-prompt="Explain paging vs. segmentation with a simple example."><span class="prompt-icon"><svg aria-hidden="true"><use href="#i-time"/></svg></span><span><strong>Operating systems</strong><small>Paging vs. segmentation</small></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
             <button class="prompt-card" type="button" data-prompt="Walk me through Dijkstra's shortest path algorithm with an example."><span class="prompt-icon"><svg aria-hidden="true"><use href="#i-stats"/></svg></span><span><strong>Algorithms</strong><small>Dijkstra’s shortest path</small></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
-            <button class="prompt-card" type="button" data-prompt="Explain 1NF, 2NF, and 3NF with a practical database example."><span class="prompt-icon"><svg aria-hidden="true"><use href="#i-paper"/></svg></span><span><strong>Database systems</strong><small>Explain 1NF, 2NF and 3NF</small></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
             <button class="prompt-card" type="button" data-prompt="Quiz me with 5 multiple-choice questions on computer networks. Let me answer before showing the solutions."><span class="prompt-icon"><svg aria-hidden="true"><use href="#i-list"/></svg></span><span><strong>Quick quiz</strong><small>Five networking questions</small></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
           </div>
         </div>
@@ -362,7 +375,112 @@ p { margin:0 }
     }).join('').trim();
   }
 
-  function appendMessage(text, role) {
+  const ALLOWED_SITE_HOSTS = ['www.dhakalnishan.com.np', 'dhakalnishan.com.np'];
+  function trustedSiteUrl(raw) {
+    if (typeof raw !== 'string') return null;
+    const trimmed = raw.trim();
+    if (!trimmed || trimmed.length > 500) return null;
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol !== 'https:') return null;
+      if (parsed.username || parsed.password || parsed.port) return null;
+      if (!ALLOWED_SITE_HOSTS.includes(parsed.hostname.toLowerCase())) return null;
+      return parsed.href;
+    } catch {
+      return null;
+    }
+  }
+
+  function sanitizeResults(siteSearch) {
+    const rawList = Array.isArray(siteSearch?.results) ? siteSearch.results : [];
+    const seen = new Set();
+    const out = [];
+    for (const item of rawList) {
+      if (!item || typeof item !== 'object') continue;
+      const url = trustedSiteUrl(item.url);
+      const title = typeof item.title === 'string' ? item.title.trim().slice(0, 160) : '';
+      if (!url || !title || seen.has(url)) continue;
+      seen.add(url);
+      const excerpt = typeof item.excerpt === 'string' ? item.excerpt.trim().slice(0, 220) : '';
+      const semester = typeof item.semester === 'string' ? item.semester.trim().slice(0, 32) : '';
+      const kind = item.kind === 'post' ? 'Post' : item.kind === 'page' ? 'Page' : '';
+      out.push({ url, title, excerpt, semester, kind });
+      if (out.length >= 5) break;
+    }
+    return out;
+  }
+
+  function buildSiteResultsElement(results, siteSearch, answerSource) {
+    const frag = document.createDocumentFragment();
+    if (results.length > 0) {
+      const box = document.createElement('div');
+      box.className = 'site-results';
+      box.setAttribute('role', 'region');
+      box.setAttribute('aria-label', 'Matching pages on The CSIT Vault');
+      const heading = document.createElement('div');
+      heading.className = 'site-results-heading';
+      heading.append(document.createTextNode('From The CSIT Vault'));
+      const scope = document.createElement('span');
+      scope.className = 'site-results-scope';
+      scope.textContent = 'Public posts & pages';
+      heading.append(scope);
+      const list = document.createElement('ul');
+      list.className = 'result-list';
+      for (const item of results) {
+        const li = document.createElement('li');
+        li.className = 'result-card';
+        const info = document.createElement('div');
+        info.className = 'result-info';
+        const metaParts = [item.semester, item.kind].filter(Boolean);
+        if (metaParts.length > 0) {
+          const meta = document.createElement('span');
+          meta.className = 'result-meta';
+          meta.textContent = metaParts.join(' · ');
+          info.append(meta);
+        }
+        const titleEl = document.createElement('strong');
+        titleEl.className = 'result-title';
+        titleEl.textContent = item.title;
+        info.append(titleEl);
+        if (item.excerpt) {
+          const excerptEl = document.createElement('p');
+          excerptEl.className = 'result-excerpt';
+          excerptEl.textContent = item.excerpt;
+          info.append(excerptEl);
+        }
+        const go = document.createElement('a');
+        go.className = 'result-go';
+        go.setAttribute('href', item.url);
+        go.setAttribute('rel', 'noopener');
+        go.setAttribute('aria-label', 'Go to ' + item.title);
+        go.textContent = 'Go';
+        li.append(info, go);
+        list.append(li);
+      }
+      box.append(heading, list);
+      frag.append(box);
+      return frag;
+    }
+
+    const status = siteSearch && typeof siteSearch.status === 'string' ? siteSearch.status : '';
+    let noteText = '';
+    if (status === 'unavailable') {
+      noteText = 'Site search is temporarily unavailable. This is a general AI study answer.';
+    } else if (status === 'no_match') {
+      noteText = 'No close match found in public CSIT Vault posts or pages. General AI study answer.';
+    } else if (answerSource === 'ai_general') {
+      noteText = 'General AI answer';
+    }
+    if (noteText) {
+      const note = document.createElement('p');
+      note.className = 'answer-source-note';
+      note.textContent = noteText;
+      frag.append(note);
+    }
+    return frag;
+  }
+
+  function appendMessage(text, role, meta = null) {
     const article = document.createElement('article');
     article.className = 'message ' + role;
     if (role === 'assistant') {
@@ -395,7 +513,15 @@ p { margin:0 }
       }
     } else body.textContent = text;
     content.append(label, body);
+    let copyPayload = displayText;
     if (role === 'assistant') {
+      const safeResults = meta ? sanitizeResults(meta.siteSearch) : [];
+      if (meta && (safeResults.length > 0 || meta.siteSearch || meta.answerSource)) {
+        content.append(buildSiteResultsElement(safeResults, meta.siteSearch, meta.answerSource));
+      }
+      if (safeResults.length > 0) {
+        copyPayload += '\n\nMatching pages on The CSIT Vault:\n' + safeResults.map(r => r.title + ': ' + r.url).join('\n');
+      }
       const copy = document.createElement('button');
       copy.type = 'button';
       copy.className = 'copy-button';
@@ -404,7 +530,7 @@ p { margin:0 }
       feedback.className = 'copy-feedback';
       feedback.setAttribute('role', 'status');
       feedback.hidden = true;
-      copy.addEventListener('click', () => copyText(displayText, feedback));
+      copy.addEventListener('click', () => copyText(copyPayload, feedback));
       content.append(copy, feedback);
     }
     article.append(content);
@@ -485,7 +611,7 @@ p { margin:0 }
       }
       if (typeof data.reply !== 'string' || !data.reply.trim()) throw new Error('INVALID_RESPONSE');
       $('typingIndicator').hidden = true;
-      appendMessage(data.reply, 'assistant');
+      appendMessage(data.reply, 'assistant', { siteSearch: data.siteSearch || null, answerSource: data.answerSource || '' });
       history.push({ role: 'user', text }, { role: 'model', text: data.reply.slice(0, 30000) });
       history = history.slice(-10);
       setStatus('Ready to help', 'ready');
